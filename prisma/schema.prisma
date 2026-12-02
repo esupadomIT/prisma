@@ -202,6 +202,7 @@ model Classe {
   stages      Stage[]
   tarifBelgique           TarifBelgique?  @relation("TarifBelgiqueClasseBe") // [COMMUN] T172 — ligne Tarifs BE de cette classe belge
   tarifsBelgesEquivalents TarifBelgique[] @relation("TarifBelgiqueClasseFr") // [COMMUN] T172 — classes belges qui correspondent à cette classe française
+  typesCoursBelges        TypeCoursBelgique[] @relation("TypeCoursBelgiqueClasseFr") // [ESUPADOM] Types de besoin BE associés à une classe FR
 }
 
 // [COMMUN] T172 — Tarifs BE (BO /apps/forfaits, onglet « Tarifs BE ») : une ligne par
@@ -508,6 +509,23 @@ model TypeCours {
   price     Json
   createdAt DateTime    @default(now())
   updatedAt DateTime    @updatedAt
+}
+
+// [ESUPADOM] Type de besoin disponible pour les leads belges dans le BO.
+// Sa structure reprend TypeCours ; classeFrId conserve la classe française
+// correspondante utilisée pour le rattachement pédagogique.
+model TypeCoursBelgique {
+  id        Int      @id @default(autoincrement())
+  value     String   @unique
+  label     String
+  hideFor   String[] @default([])
+  price     Json
+  classeFrId Int
+  classeFr  Classe   @relation("TypeCoursBelgiqueClasseFr", fields: [classeFrId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([classeFrId])
 }
 
 model SalaireProfesseur {
