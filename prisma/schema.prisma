@@ -200,26 +200,8 @@ model Classe {
   userClasses UserClasse[]
   users       User[]       @relation("ClasseToUser")
   stages      Stage[]
-  tarifBelgique           TarifBelgique?  @relation("TarifBelgiqueClasseBe") // [COMMUN] T172 — ligne Tarifs BE de cette classe belge
-  tarifsBelgesEquivalents TarifBelgique[] @relation("TarifBelgiqueClasseFr") // [COMMUN] T172 — classes belges qui correspondent à cette classe française
-}
-
-// [COMMUN] T172 — Tarifs BE (BO /apps/forfaits, onglet « Tarifs BE ») : une ligne par
-// classe belge, avec sa classe française correspondante (prix FR par défaut et profs de
-// cette classe pour « Trouver un prof ») et ses prix horaires par type de cours.
-// prix = { [TypeCours.value]: prix horaire € } ; clé absente → TypeCours.price[classeFr.nom].
-model TarifBelgique {
-  id         Int      @id @default(autoincrement())
-  classeBeId Int      @unique
-  classeBe   Classe   @relation("TarifBelgiqueClasseBe", fields: [classeBeId], references: [id], onDelete: Cascade)
-  classeFrId Int
-  classeFr   Classe   @relation("TarifBelgiqueClasseFr", fields: [classeFrId], references: [id])
-  prix       Json     @default("{}")
-  ordre      Int      @default(0)
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-
-  @@index([classeFrId])
+  correspondanceBe        CorrespondanceClasseBe? @relation("CorrespondanceClasseFr") // [ESUPADOM] T172 — classe BE correspondant à cette classe FR
+  correspondancesFr       CorrespondanceClasseBe[] @relation("CorrespondanceClasseBe") // [ESUPADOM] T172 — classes FR rattachées à cette classe BE
 }
 
 model UserClasse {
@@ -508,6 +490,33 @@ model TypeCours {
   price     Json
   createdAt DateTime    @default(now())
   updatedAt DateTime    @updatedAt
+}
+
+// [ESUPADOM] T172 — Tarifs BE (BO /apps/forfaits, onglet « Tarifs BE » > « Tarifs »).
+// Même structure que TypeCours (types de besoin proposés aux leads belges).
+model TypeCoursBelgique {
+  id        Int      @id @default(autoincrement())
+  value     String   @unique
+  label     String
+  hideFor   String[] @default([])
+  price     Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// [ESUPADOM] T172 — Table de correspondance classe FR → classe BE
+// (BO /apps/forfaits, onglet « Tarifs BE » > « Correspondance FR ↔ BE »).
+// Une ligne par classe FR qui a une classe BE correspondante ; pas de ligne = pas de correspondance.
+model CorrespondanceClasseBe {
+  id         Int      @id @default(autoincrement())
+  classeFrId Int      @unique
+  classeFr   Classe   @relation("CorrespondanceClasseFr", fields: [classeFrId], references: [id], onDelete: Cascade)
+  classeBeId Int
+  classeBe   Classe   @relation("CorrespondanceClasseBe", fields: [classeBeId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([classeBeId])
 }
 
 model SalaireProfesseur {
