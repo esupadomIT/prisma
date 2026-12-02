@@ -200,7 +200,8 @@ model Classe {
   userClasses UserClasse[]
   users       User[]       @relation("ClasseToUser")
   stages      Stage[]
-  typesCoursBelges        TypeCoursBelgique[] @relation("TypeCoursBelgiqueClasseFr") // [ESUPADOM] Types de besoin BE associés à une classe FR
+  correspondanceBe        CorrespondanceClasseBe? @relation("CorrespondanceClasseFr") // [ESUPADOM] T172 — classe BE correspondant à cette classe FR
+  correspondancesFr       CorrespondanceClasseBe[] @relation("CorrespondanceClasseBe") // [ESUPADOM] T172 — classes FR rattachées à cette classe BE
 }
 
 model UserClasse {
@@ -491,21 +492,31 @@ model TypeCours {
   updatedAt DateTime    @updatedAt
 }
 
-// [ESUPADOM] T172 — Tarifs BE (BO /apps/forfaits, onglet « Tarifs BE »).
-// Sa structure reprend TypeCours ; classeFrId conserve la classe française
-// correspondante utilisée pour le rattachement pédagogique.
+// [ESUPADOM] T172 — Tarifs BE (BO /apps/forfaits, onglet « Tarifs BE » > « Tarifs »).
+// Même structure que TypeCours (types de besoin proposés aux leads belges).
 model TypeCoursBelgique {
   id        Int      @id @default(autoincrement())
   value     String   @unique
   label     String
   hideFor   String[] @default([])
   price     Json
-  classeFrId Int
-  classeFr  Classe   @relation("TypeCoursBelgiqueClasseFr", fields: [classeFrId], references: [id])
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
 
-  @@index([classeFrId])
+// [ESUPADOM] T172 — Table de correspondance classe FR → classe BE
+// (BO /apps/forfaits, onglet « Tarifs BE » > « Correspondance FR ↔ BE »).
+// Une ligne par classe FR qui a une classe BE correspondante ; pas de ligne = pas de correspondance.
+model CorrespondanceClasseBe {
+  id         Int      @id @default(autoincrement())
+  classeFrId Int      @unique
+  classeFr   Classe   @relation("CorrespondanceClasseFr", fields: [classeFrId], references: [id], onDelete: Cascade)
+  classeBeId Int
+  classeBe   Classe   @relation("CorrespondanceClasseBe", fields: [classeBeId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([classeBeId])
 }
 
 model SalaireProfesseur {
