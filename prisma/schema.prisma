@@ -254,6 +254,12 @@ model UserMatiereSolde {
   heures         Float    @default(0) // heures restantes (peut être corrigé par l'admin)
   heuresAchetees Float    @default(0) // cumul des heures créditées (CB + admin), pour l'affichage
   source         String   @default("ADMIN") @db.VarChar(20) // "CB" | "ADMIN" — origine du dernier crédit
+  // [COMMUN] T168 partie 2 — type de cours (TypeCours.value) et prix horaire sans
+  // remise de la matière. Le prix total n'est pas stocké (heures × prixHeure).
+  // Les séances débitent / remboursent le solde global à ce prix (repli
+  // User.priceHour quand il est vide).
+  typeCours      String?  @db.VarChar(100)
+  prixHeure      Float?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
