@@ -254,16 +254,19 @@ model UserMatiereSolde {
   heures         Float    @default(0) // heures restantes (peut être corrigé par l'admin)
   heuresAchetees Float    @default(0) // cumul des heures créditées (CB + admin), pour l'affichage
   source         String   @default("ADMIN") @db.VarChar(20) // "CB" | "ADMIN" — origine du dernier crédit
-  // [COMMUN] T168 partie 2 — type de cours (TypeCours.value) et prix horaire sans
-  // remise de la matière. Le prix total n'est pas stocké (heures × prixHeure).
-  // Les séances débitent / remboursent le solde global à ce prix (repli
-  // User.priceHour quand il est vide).
+  // [COMMUN] T168 partie 2 — famille de cours de la ligne et prix horaire sans
+  // remise. typeCours = « soutien_scolaire » (cours particuliers) ou
+  // « soutien_scolaire_collectif » (cours en groupe) : une matière peut avoir une
+  // ligne de chaque famille. Une séance d'un type « en groupe » (soutien, stages…)
+  // débite / rembourse la ligne « en groupe » de sa matière, à son prix ; une
+  // séance en cours particuliers, la ligne « particuliers ». Le prix total n'est
+  // pas stocké (heures × prixHeure). null = ligne antérieure, valable pour les deux.
   typeCours      String?  @db.VarChar(100)
   prixHeure      Float?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
-  @@unique([userId, matiereNom])
+  @@unique([userId, matiereNom, typeCours])
   @@index([userId])
 }
 
